@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { Link } from "@/i18n/routing";
 import { ArrowRight, CheckCircle2, QrCode, Fingerprint, Calculator, FileSpreadsheet, PlayCircle, Users, Sparkles } from "lucide-react";
 import Image from "next/image";
@@ -8,6 +24,7 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 export default function Home() {
   const t = useTranslations('landing');
+  const tCommon = useTranslations('common');
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 transition-colors duration-300 font-sans selection:bg-indigo-200 selection:text-indigo-900 dark:selection:bg-indigo-900 dark:selection:text-indigo-100 flex flex-col">
@@ -151,6 +168,68 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Teacher Focus Section */}
+      <section className="relative py-24 bg-indigo-50/50 dark:bg-indigo-950/20 border-y border-indigo-100/50 dark:border-indigo-900/30 z-20 overflow-hidden">
+        {/* Background Gradients */}
+        <div className="absolute top-0 right-0 -translate-y-12 translate-x-1/3 w-96 h-96 bg-indigo-500/10 blur-[80px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 left-0 translate-y-1/3 -translate-x-1/3 w-96 h-96 bg-blue-500/10 blur-[80px] rounded-full pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto px-6 relative">
+          <div className="flex flex-col lg:flex-row gap-16 items-center">
+            <div className="lg:w-1/2 space-y-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-medium text-sm">
+                <Sparkles className="w-4 h-4" />
+                {t('teacherFocusSubtitle')}
+              </div>
+              <h2 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight">
+                {t('teacherFocusTitle')}
+              </h2>
+              <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+                {t('teacherFocusDesc')}
+              </p>
+            </div>
+            
+            <div className="lg:w-1/2 grid gap-6 w-full">
+              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur p-6 rounded-2xl border border-indigo-50 dark:border-indigo-900/30 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-800 transition-all group">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 flex flex-shrink-0 items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
+                    <CheckCircle2 className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t('benefit1Title')}</h3>
+                    <p className="text-gray-600 dark:text-gray-400">{t('benefit1Desc')}</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur p-6 rounded-2xl border border-indigo-50 dark:border-indigo-900/30 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-800 transition-all group">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 flex flex-shrink-0 items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
+                    <Calculator className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t('benefit2Title')}</h3>
+                    <p className="text-gray-600 dark:text-gray-400">{t('benefit2Desc')}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur p-6 rounded-2xl border border-indigo-50 dark:border-indigo-900/30 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-800 transition-all group">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 flex flex-shrink-0 items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
+                    <Users className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t('benefit3Title')}</h3>
+                    <p className="text-gray-600 dark:text-gray-400">{t('benefit3Desc')}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* How it Works */}
       <section className="relative py-24 z-20">
         <div className="max-w-7xl mx-auto px-6">
@@ -191,7 +270,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-white dark:bg-gray-950 py-12 border-t border-gray-200 dark:border-gray-900 z-20">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-          <p>&copy; {new Date().getFullYear()} AulaCheck. {t('footerRights')}</p>
+          <p>{tCommon('copyright')}</p>
           <div className="flex gap-6">
             <Link href="/terms" className="hover:text-indigo-600 transition-colors">
               {t('terms')}

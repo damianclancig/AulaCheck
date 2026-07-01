@@ -26,6 +26,15 @@
     "step2Desc": "Compartilhe um link ou mostre o código QR na tela.",
     "step3Title": "Simplifique o seu dia",
     "step3Desc": "Faça a chamada em segundos sem usar papel.",
+    "teacherFocusTitle": "Projetado exclusivamente para Professores",
+    "teacherFocusSubtitle": "Seu tempo é valioso",
+    "teacherFocusDesc": "O AulaCheck não é um sistema administrativo escolar tradicional. É uma ferramenta pessoal criada para resolver os problemas do dia a dia do professor na sala de aula. Elimine a carga administrativa e concentre-se em ensinar.",
+    "benefit1Title": "Zero Papelada",
+    "benefit1Desc": "Leve o controle de todos os seus cursos no seu bolso. Faça a chamada e dê notas em segundos de qualquer dispositivo.",
+    "benefit2Title": "Cálculos Automáticos",
+    "benefit2Desc": "Esqueça a calculadora. Obtenha médias, porcentagens de presença e situação final de cada aluno instantaneamente.",
+    "benefit3Title": "Autonomia Total",
+    "benefit3Desc": "Não dependa de sistemas lentos. Crie seus cursos, convide alunos por QR e exporte seus relatórios quando precisar.",
     "ctaTitle": "Pronto para transformar sua sala de aula?",
     "ctaDesc": "Junte-se aos professores que já otimizam seu tempo com o AulaCheck.",
     "footerRights": "Todos os direitos reservados.",
@@ -57,7 +66,7 @@
   },
   "privacy": {
     "title": "Política de Privacidade",
-    "updated": "Última atualização: 18 de março de 2026",
+    "updated": "Última atualização: 1 de julho de 2026",
     "introduction": "No AulaCheck, valorizamos sua privacidade e estamos comprometidos em proteger seus dados pessoais.",
     "dataCollection": "Informações que Coletamos",
     "dataCollectionDesc": "Coletamos informações básicas como nome e e-mail através da autenticação do Google para gerenciar seu acesso.",
@@ -89,7 +98,9 @@
       "security": "Segurança",
       "account": "Conta",
       "logout": "Sair"
-    }
+    },
+    "copyright": "© 2026 Clancig FullstackWeb",
+    "licenseText": "Licença Apache 2.0"
   },
   "security": {
     "title": "Segurança e Acesso",
@@ -540,6 +551,7 @@
     "actions": "Ações",
     "student": "Aluno",
     "done": "Pronto",
+    "copyright": "© 2026 Clancig FullstackWeb. Distribuído sob Licença Apache 2.0.",
     "phoneInput": {
       "label": "Telefone / WhatsApp (Opcional)",
       "placeholder": "11 1234 5678",
@@ -555,11 +567,11 @@
   },
   "terms": {
     "title": "Termos e Condições",
-    "updated": "Última atualização: 18 de março de 2026",
+    "updated": "Última atualização: 1 de julho de 2026",
     "introTitle": "1. Aceitação dos Termos",
     "introDesc": "Ao acessar e usar o AulaCheck, você concorda em cumprir e estar vinculado a estes Termos e Condições de Uso, todas as leis e regulamentos aplicáveis.",
     "usageTitle": "2. Licença de Uso",
-    "usageDesc": "A permissão para usar, copiar, modificar e/ou distribuir este software para qualquer finalidade, com ou sem taxa, é concedida sob a licença ISC, desde que o aviso de copyright acima e este aviso de permissão apareçam em todas as cópias.",
+    "usageDesc": "O código-fonte e o software que opera esta plataforma são distribuídos publicamente sob a Licença Apache 2.0. No entanto, os dados pessoais dos usuários, registros de alunos e marcas associadas não são cobertos por esta licença pública e são estritamente regidos por nossas políticas de privacidade.",
     "disclaimerTitle": "3. Isenção de Responsabilidade",
     "disclaimerDesc": "O software é fornecido 'como está', sem garantia de cualquier tipo, expressa ou implícita. O AulaCheck não garante a precisão ou confiabilidade do uso dos materiais em seu aplicativo.",
     "limitationsTitle": "4. Limitações",

@@ -1,5 +1,22 @@
 'use client';
 
+
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { Link, usePathname } from '@/i18n/routing';
 import {
   LayoutDashboard,
@@ -159,6 +176,11 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <div className="flex items-center justify-around lg:hidden pt-4 border-t border-[var(--border)]">
             <LanguageSwitcher />
             <ThemeToggle />
+          </div>
+
+          <div className="pt-4 border-t border-[var(--border)] text-center text-[10px] text-[var(--text-muted)] opacity-75">
+            <p>{t('copyright')}</p>
+            <p className="font-semibold mt-0.5">{t('licenseText')}</p>
           </div>
         </div>
       </div>
