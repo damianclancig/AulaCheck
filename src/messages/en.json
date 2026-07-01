@@ -66,7 +66,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: March 18, 2026",
+    "updated": "Last updated: July 1, 2026",
     "introduction": "At AulaCheck, we value your privacy and are committed to protecting your personal data.",
     "dataCollection": "Information We Collect",
     "dataCollectionDesc": "We collect basic information such as your name and email through Google authentication to manage your access.",
@@ -98,7 +98,9 @@
       "security": "Security",
       "account": "Account",
       "logout": "Sign Out"
-    }
+    },
+    "copyright": "© 2026 Clancig FullstackWeb",
+    "licenseText": "Apache License 2.0"
   },
   "security": {
     "title": "Security & Access",
@@ -549,6 +551,7 @@
     "actions": "Actions",
     "student": "Student",
     "done": "Done",
+    "copyright": "© 2026 Clancig FullstackWeb. Distributed under Apache License 2.0.",
     "phoneInput": {
       "label": "Phone / WhatsApp (Optional)",
       "placeholder": "11 1234 5678",
@@ -564,11 +567,11 @@
   },
   "terms": {
     "title": "Terms and Conditions",
-    "updated": "Last updated: March 18, 2026",
+    "updated": "Last updated: July 1, 2026",
     "introTitle": "1. Acceptance of Terms",
     "introDesc": "By accessing and using AulaCheck, you agree to comply with and be bound by these Terms and Conditions of Use, all applicable laws and regulations.",
     "usageTitle": "2. License to Use",
-    "usageDesc": "Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted under the ISC license, provided that the above copyright notice and this permission notice appear in all copies.",
+    "usageDesc": "The source code and software that operates this platform are distributed publicly under the Apache License 2.0. However, users' personal data, student records, and associated trademarks are not covered by this public license and are strictly governed by our privacy policies.",
     "disclaimerTitle": "3. Disclaimer",
     "disclaimerDesc": "The software is provided 'as is', without warranty of any kind, express or implied. AulaCheck does not warrant the accuracy or reliability of the use of the materials in its application.",
     "limitationsTitle": "4. Limitations",

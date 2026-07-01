@@ -66,7 +66,7 @@
   },
   "privacy": {
     "title": "Política de Privacidad",
-    "updated": "Última actualización: 18 de marzo de 2026",
+    "updated": "Última actualización: 1 de julio de 2026",
     "introduction": "En AulaCheck, valoramos tu privacidad y nos comprometemos a proteger tus datos personales.",
     "dataCollection": "Información que recopilamos",
     "dataCollectionDesc": "Recopilamos información básica como nombre y correo electrónico a través de la autenticación de Google para gestionar tu acceso.",
@@ -98,7 +98,9 @@
       "security": "Seguridad",
       "account": "Cuenta",
       "logout": "Cerrar Sesión"
-    }
+    },
+    "copyright": "© 2026 Clancig FullstackWeb",
+    "licenseText": "Licencia Apache 2.0"
   },
   "security": {
     "title": "Seguridad y Acceso",
@@ -553,6 +555,7 @@
     "actions": "Acciones",
     "student": "Alumno",
     "done": "Listo",
+    "copyright": "© 2026 Clancig FullstackWeb. Distribuido bajo Licencia Apache 2.0.",
     "phoneInput": {
       "label": "Teléfono / WhatsApp (Opcional)",
       "placeholder": "11 1234 5678",
@@ -568,11 +571,11 @@
   },
   "terms": {
     "title": "Términos y Condiciones",
-    "updated": "Última actualización: 18 de marzo de 2026",
+    "updated": "Última actualización: 1 de julio de 2026",
     "introTitle": "1. Aceptación de los Términos",
     "introDesc": "Al acceder y utilizar AulaCheck, usted acepta cumplir y estar sujeto a estos Términos y Condiciones de Uso, todas las leyes y reglamentos aplicables.",
     "usageTitle": "2. Licencia de Uso",
-    "usageDesc": "Se concede permiso para usar, copiar, modificar y/o distribuir este software para cualquier propósito con o sin cargo bajo la licencia ISC, siempre que el aviso de copyright anterior y este aviso de permiso aparezcan en todas las copias.",
+    "usageDesc": "El código fuente y el software que opera esta plataforma se distribuyen de forma pública bajo la Licencia Apache 2.0. Sin embargo, los datos personales de los usuarios, la información de los estudiantes y las marcas comerciales asociadas no forman parte de dicha licencia pública y se rigen estrictamente por nuestras políticas de privacidad.",
     "disclaimerTitle": "3. Descargo de Responsabilidad",
     "disclaimerDesc": "El software se proporciona 'tal cual', sin garantía de ningún tipo, expresa o implícita. AulaCheck no garantiza la exactitud o fiabilidad del uso de los materiales en su aplicación.",
     "limitationsTitle": "4. Limitaciones",

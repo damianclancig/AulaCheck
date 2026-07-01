@@ -45,7 +45,10 @@ El desarrollo de AulaCheck sigue reglas estrictas de mantenimiento y escalabilid
 
 ## Licencia
 
-Este proyecto está bajo la licencia **ISC**. Es una licencia de software libre permisiva, funcionalmente equivalente a la licencia BSD de dos cláusulas y a la licencia MIT, pero con un lenguaje que elimina el texto que se considera innecesario raíz de cambios en la ley de derechos de autor. Permite copiar, modificar y distribuir el código libremente.
+Este proyecto está distribuido bajo la **Licencia Apache 2.0**. Consulte el archivo [LICENSE](LICENSE) para obtener más detalles.
+
+Copyright &copy; 2026 Clancig FullstackWeb
+
 
 ---
 *Desarrollado para optimizar el tiempo de quienes educan.*
