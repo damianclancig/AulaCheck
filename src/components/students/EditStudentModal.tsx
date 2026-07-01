@@ -5,7 +5,8 @@ import { X, Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { Student } from '@/types/models';
 import { PhoneInput } from '@/components/common/PhoneInput';
-import { isValidEmail } from '@/lib/utils/contactUtils';
+import { isValidEmail, isValidStoredPhone } from '@/lib/utils/contactUtils';
+import { useTranslations } from 'next-intl';
 
 interface EditStudentModalProps {
   isOpen: boolean;
@@ -24,13 +25,17 @@ const toTitleCase = (text: string): string => {
 };
 
 export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }: EditStudentModalProps) {
+  const t = useTranslations('students.editModal');
+  const tAdd = useTranslations('students.addModal');
+  const tCommon = useTranslations('common');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     firstName: string | null;
     lastName: string | null;
     email: string | null;
-  }>({ firstName: null, lastName: null, email: null });
+    phone: string | null;
+  }>({ firstName: null, lastName: null, email: null, phone: null });
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -38,6 +43,9 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
     email: '',
     phone: '',
     externalId: '',
+    requiresAttention: false,
+    isRepeating: false,
+    notes: '',
   });
 
   // Pre-fill form when student changes
@@ -49,6 +57,9 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
         email: student.email || '',
         phone: student.phone || '',
         externalId: student.externalId || '',
+        requiresAttention: student.requiresAttention || false,
+        isRepeating: student.isRepeating || false,
+        notes: student.notes || '',
       });
     }
   }, [student]);
@@ -63,12 +74,13 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
     try {
       // Validate required fields
       const newErrors = {
-        firstName: !formData.firstName.trim() ? 'Este campo es obligatorio' : null,
-        lastName: !formData.lastName.trim() ? 'Este campo es obligatorio' : null,
-        email: formData.email && !isValidEmail(formData.email) ? 'El formato del email no es válido' : null
+        firstName: !formData.firstName.trim() ? tAdd('errors.required') : null,
+        lastName: !formData.lastName.trim() ? tAdd('errors.required') : null,
+        email: formData.email && !isValidEmail(formData.email) ? tAdd('errors.email') : null,
+        phone: formData.phone && !isValidStoredPhone(formData.phone) ? tAdd('errors.phone') : null
       };
 
-      if (newErrors.firstName || newErrors.lastName || newErrors.email) {
+      if (newErrors.firstName || newErrors.lastName || newErrors.email || newErrors.phone) {
         setFieldErrors(newErrors);
         setLoading(false);
         return;
@@ -89,16 +101,16 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
         body: JSON.stringify(submissionData),
       });
 
-      if (!response.ok) {
+        if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || 'Error al actualizar alumno');
+        throw new Error(data.error || t('error'));
       }
 
       onStudentUpdated();
       onClose();
     } catch (err: any) {
       console.error(err);
-      setError(err.message || 'Ocurrió un error');
+      setError(err.message || tAdd('errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -106,10 +118,15 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 transition-colors">
-        <div className="flex justify-between items-center p-6 border-b border-gray-100 dark:border-gray-800">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Editar Alumno</h2>
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200 transition-colors"
+      >
+        {/* Header - Fixed */}
+        <div className="flex justify-between items-center p-6 border-b border-gray-100 dark:border-gray-800 shrink-0">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('title')}</h2>
           <button
+            type="button"
             onClick={onClose}
             className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
           >
@@ -117,7 +134,8 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        {/* Form Content - Scrollable */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
           {error && (
             <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-3 rounded-lg text-sm">
               {error}
@@ -127,7 +145,7 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Nombre *
+                {tAdd('firstName')}
               </label>
               <input
                 type="text"
@@ -139,7 +157,7 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
                 }}
                 onBlur={() => {
                   if (!formData.firstName.trim()) {
-                    setFieldErrors(prev => ({ ...prev, firstName: 'Este campo es obligatorio' }));
+                    setFieldErrors(prev => ({ ...prev, firstName: tAdd('errors.required') }));
                   }
                 }}
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-gray-900 dark:text-white bg-white dark:bg-gray-800 ${fieldErrors.firstName ? 'border-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-700 focus:border-indigo-500'
@@ -151,7 +169,7 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
             </div>
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Apellido *
+                {tAdd('lastName')}
               </label>
               <input
                 type="text"
@@ -163,7 +181,7 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
                 }}
                 onBlur={() => {
                   if (!formData.lastName.trim()) {
-                    setFieldErrors(prev => ({ ...prev, lastName: 'Este campo es obligatorio' }));
+                    setFieldErrors(prev => ({ ...prev, lastName: tAdd('errors.required') }));
                   }
                 }}
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-gray-900 dark:text-white bg-white dark:bg-gray-800 ${fieldErrors.lastName ? 'border-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-700 focus:border-indigo-500'
@@ -177,7 +195,7 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
 
           <div>
             <label htmlFor="externalId" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Legajo / ID (Opcional)
+              {tAdd('externalId')}
             </label>
             <input
               type="text"
@@ -190,7 +208,7 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Email (Opcional)
+              {tAdd('email')}
             </label>
             <input
               type="email"
@@ -202,7 +220,7 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
               }}
               onBlur={() => {
                 if (formData.email && !isValidEmail(formData.email)) {
-                  setFieldErrors(prev => ({ ...prev, email: 'El formato del email no es válido' }));
+                  setFieldErrors(prev => ({ ...prev, email: tAdd('errors.email') }));
                 }
               }}
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-gray-900 dark:text-white bg-white dark:bg-gray-800 ${fieldErrors.email ? 'border-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-700 focus:border-indigo-500'
@@ -215,28 +233,107 @@ export function EditStudentModal({ isOpen, onClose, student, onStudentUpdated }:
 
           <PhoneInput
             value={formData.phone}
-            onChange={(phone) => setFormData({ ...formData, phone })}
+            onChange={(phone) => {
+              setFormData({ ...formData, phone });
+              if (fieldErrors.phone) setFieldErrors({ ...fieldErrors, phone: null });
+            }}
+            error={fieldErrors.phone || undefined}
           />
 
-          <div className="pt-4 flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 flex items-center gap-2"
-            >
-              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              Guardar Cambios
-            </button>
+          <div>
+            <label htmlFor="notes" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              {tAdd('notes')}
+            </label>
+            <textarea
+              id="notes"
+              rows={3}
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              placeholder={tAdd('notesPlaceholder')}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-gray-900 dark:text-white bg-white dark:bg-gray-800 resize-none"
+            />
           </div>
-        </form>
-      </div>
+
+          <div className="pt-2 flex flex-col gap-4">
+            <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+              <div>
+                <label htmlFor="requiresAttention" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {tAdd('requiresAttention')}
+                </label>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {tAdd('requiresAttentionDesc')}
+                </p>
+              </div>
+              <button
+                type="button"
+                id="requiresAttention"
+                role="switch"
+                aria-checked={formData.requiresAttention}
+                onClick={() => setFormData({ ...formData, requiresAttention: !formData.requiresAttention })}
+                className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
+                  formData.requiresAttention ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'
+                }`}
+              >
+                <span className="sr-only">Requiere atención especial</span>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    formData.requiresAttention ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+              <div>
+                <label htmlFor="isRepeating" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {tAdd('isRepeating')}
+                </label>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {tAdd('isRepeatingDesc')}
+                </p>
+              </div>
+              <button
+                type="button"
+                id="isRepeating"
+                role="switch"
+                aria-checked={formData.isRepeating}
+                onClick={() => setFormData({ ...formData, isRepeating: !formData.isRepeating })}
+                className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
+                  formData.isRepeating ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'
+                }`}
+              >
+                <span className="sr-only">Es recursante</span>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    formData.isRepeating ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer - Fixed */}
+        <div className="p-6 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row-reverse gap-3 shrink-0 bg-white dark:bg-gray-900">
+          <button
+            type="submit"
+            disabled={loading}
+            className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+            {t('saveChanges')}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+          >
+            {tCommon('cancel')}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

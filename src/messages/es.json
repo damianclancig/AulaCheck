@@ -1,0 +1,578 @@
+{
+  "landing": {
+    "title": "Bienvenido a AulaCheck",
+    "login": "Iniciar Sesión",
+    "goToDashboard": "Ir al Dashboard",
+    "heroTitle": "Gestión escolar",
+    "heroSubtitle": "inteligente y simple",
+    "heroDescription": "Simplifica tu vida docente. Lleva el control de asistencias, calificaciones y alumnos en un solo lugar, accesible desde cualquier dispositivo.",
+    "startNow": "Comenzar Ahora",
+    "feature1": "Control de Asistencia Rápido",
+    "feature2": "Promedios Automáticos",
+    "feature3": "Gestión de Alumnos",
+    "feature4": "Exportación a CSV",
+    "featureQRTitle": "Inscripción por QR",
+    "featureQRDesc": "Tus alumnos se registran solos escaneando un código QR, facilitando la carga de datos.",
+    "featureBioTitle": "Seguridad Biométrica",
+    "featureBioDesc": "Accede más rápido con FaceID o Huella Digital mediante Passkeys.",
+    "featureGradesTitle": "Promedios Automáticos",
+    "featureGradesDesc": "Calculamos las notas finales automáticamente.",
+    "featureExportTitle": "Reportes Completos",
+    "featureExportDesc": "Exporta la asistencia y calificaciones a CSV en un clic.",
+    "howItWorksTitle": "¿Cómo funciona AulaCheck?",
+    "step1Title": "Crea tus cursos",
+    "step1Desc": "Define las materias y la modalidad.",
+    "step2Title": "Invita a tus alumnos",
+    "step2Desc": "Comparte un link o muestra el código QR en pantalla.",
+    "step3Title": "Simplifica tu día",
+    "step3Desc": "Toma asistencia en segundos sin usar papel.",
+    "ctaTitle": "¿Listo para transformar tu aula?",
+    "ctaDesc": "Únete a los docentes que ya optimizan su tiempo con AulaCheck.",
+    "footerRights": "Todos los derechos reservados.",
+    "privacyPolicy": "Privacidad",
+    "terms": "Términos"
+  },
+  "login": {
+    "description": "Gestión inteligente de asistencias y calificaciones para docentes.",
+    "errorGoogle": "Error al iniciar sesión con Google. Por favor intenta nuevamente.",
+    "continueGoogle": "Continuar con Google",
+    "continuePasskey": "Entrar con Biometría / Passkey",
+    "passkeyNotSupported": "Tu navegador no soporta Passkeys",
+    "passkeyError": "Error al autenticar con Passkey",
+    "errorPasskeyNotFound": "Esta llave ya no es válida o fue eliminada de este servidor.",
+    "registerPasskey": "Activar acceso con huella / FaceID",
+    "passkeySuccess": "¡Passkey configurada correctamente!",
+    "loggingIn": "Iniciando sesión...",
+    "termsText1": "Al continuar, aceptas nuestros",
+    "termsText2": "términos y condiciones",
+    "termsText3": "y nuestra",
+    "termsText4": "política de privacidad",
+    "needHelp": "¿Necesitas ayuda?",
+    "contactSupport": "Contactar soporte"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "Lo sentimos, la página que buscas no existe o fue movida.",
+    "backButton": "Volver atrás"
+  },
+  "privacy": {
+    "title": "Política de Privacidad",
+    "updated": "Última actualización: 18 de marzo de 2026",
+    "introduction": "En AulaCheck, valoramos tu privacidad y nos comprometemos a proteger tus datos personales.",
+    "dataCollection": "Información que recopilamos",
+    "dataCollectionDesc": "Recopilamos información básica como nombre y correo electrónico a través de la autenticación de Google para gestionar tu acceso.",
+    "usage": "Uso de la información",
+    "usageDesc": "Tus datos se utilizan exclusivamente para proporcionar el servicio de AulaCheck y mejorar la experiencia docente.",
+    "dataDeletion": "Eliminación de Datos",
+    "dataDeletionDesc": "Tienes derecho a solicitar la eliminación definitiva de tu cuenta y todos los datos asociados (cursos, alumnos, calificaciones). Esto se puede realizar directamente desde la sección Cuenta en el Dashboard. Al hacerlo, toda la información se eliminará permanentemente de nuestros servidores sin posibilidad de recuperación.",
+    "contact": "Contacto",
+    "contactDesc": "Si tienes preguntas sobre esta política, contáctanos a soporte@aulacheck.com"
+  },
+  "dashboard": {
+    "welcome": "Bienvenido, {name}",
+    "aria": {
+      "openMenu": "Abrir menú"
+    }
+  },
+  "sidebar": {
+    "aria": {
+      "closeMenu": "Cerrar menú"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "security": "Seguridad",
+      "account": "Cuenta"
+    },
+    "links": {
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "security": "Seguridad",
+      "account": "Cuenta",
+      "logout": "Cerrar Sesión"
+    }
+  },
+  "security": {
+    "title": "Seguridad y Acceso",
+    "description": "Gestiona tus métodos de acceso y dispositivos vinculados.",
+    "passkeys": {
+      "title": "Biometría / Passkeys",
+      "description": "Usa tu huella dactilar, FaceID o PIN para iniciar sesión de forma segura sin contraseñas.",
+      "noPasskeys": "Aún no tienes dispositivos vinculados.",
+      "addPasskey": "Vincular nuevo dispositivo",
+      "registered": "Registrado el {date}",
+      "lastUsed": "Último uso: {date}",
+      "remove": "Eliminar",
+      "removeTitle": "Eliminar Passkey",
+      "removeConfirm": "¿Estás seguro de que quieres eliminar esta Passkey?",
+      "addFirst": "Protege tu cuenta con biometría"
+    }
+  },
+  "account": {
+    "title": "Cuenta",
+    "description": "Gestiona tu cuenta y elimina tu información permanentemente.",
+    "dangerZone": "Zona de Peligro",
+    "deleteAccount": "Eliminar cuenta",
+    "deleteWarning": "Una vez que elimines tu cuenta, no hay vuelta atrás. Por favor, asegúrate de estar completamente seguro.",
+    "deleteModal": {
+      "title": "Eliminar cuenta definitivamente",
+      "description": "Estás a punto de eliminar tu cuenta permanentemente. Esta acción es **irreversible** y eliminará todos tus datos, incluyendo:",
+      "warning1": "Todos los cursos creados",
+      "warning2": "Todos los alumnos y sus registros",
+      "warning3": "Calificaciones, planillas y asistencias",
+      "warning4": "Datos de acceso biométricos (Passkeys)",
+      "confirmButton": "Sí, eliminar mi cuenta",
+      "cancelButton": "Cancelar",
+      "success": "Tu cuenta ha sido eliminada. Redirigiendo...",
+      "error": "Ocurrió un error al intentar eliminar la cuenta."
+    }
+  },
+  "passkeyBanner": {
+    "title": "Acceso más rápido con Passkeys",
+    "description": "Puedes activar el acceso con tu huella o FaceID para no tener que usar Google cada vez.",
+    "button": "Configurar ahora",
+    "dismiss": "Más tarde"
+  },
+  "courses": {
+    "card": {
+      "institution": "Institución",
+      "course": "Curso",
+      "shift": "Turno",
+      "students": "{count, plural, =1 {# Alumno} other {# Alumnos}}",
+      "startDate": "Inicio",
+      "attendance": "Asistencia",
+      "avg": "Promedio",
+      "viewManagement": "Ver Gestión Completada"
+    },
+    "shifts": {
+      "morning": "Mañana",
+      "afternoon": "Tarde",
+      "night": "Noche"
+    },
+    "dashboard": {
+      "title": "Mis Cursos",
+      "description": "Gestiona tus clases y alumnos desde aquí.",
+      "newCourse": "Nuevo Curso",
+      "empty": {
+        "title": "No tienes cursos creados",
+        "description": "Comienza creando tu primer curso para gestionar asistencias y calificaciones.",
+        "button": "Crear mi primer curso →"
+      },
+      "errors": {
+        "fetch": "Error al cargar los cursos. Por favor intenta recargar la página.",
+        "generic": "Error al cargar datos"
+      }
+    },
+    "form": {
+      "newTitle": "Nuevo Curso",
+      "editTitle": "Editar Curso",
+      "labels": {
+        "institution": "Institución *",
+        "name": "Nombre del Curso *",
+        "shift": "Turno (Opcional)",
+        "startDate": "Fecha de Inicio *",
+        "classCount": "Cantidad de Clases Anual (Opcional)",
+        "description": "Descripción (Opcional)"
+      },
+      "placeholders": {
+        "institution": "Ej: Universidad Nacional",
+        "name": "Ej: Matemáticas 1A",
+        "classCount": "Ej: 120",
+        "description": "Breve descripción del curso..."
+      },
+      "buttons": {
+        "create": "Crear Curso",
+        "save": "Guardar Cambios",
+        "cancel": "Cancelar"
+      },
+      "errors": {
+        "create": "Error al crear el curso",
+        "update": "Error al actualizar el curso",
+        "generic": "Ocurrió un error"
+      }
+    },
+    "detail": {
+      "error": "Error al cargar el curso.",
+      "backToDashboard": "Volver al Dashboard",
+      "shift": "Turno",
+      "noDescription": "Sin descripción",
+      "students": "alumnos",
+      "institutionLabel": "Institución",
+      "courseLabel": "Curso",
+      "stats": {
+        "avgAttendance": "Asistencia Promedio",
+        "overallAvg": "Promedio General"
+      },
+      "tabs": {
+        "list": "Listado de Alumnos",
+        "sheet": "Asistencias",
+        "grades": "Calificaciones",
+        "listLabel": "Lista",
+        "sheetLabel": "Asistencias",
+        "gradesLabel": "Notas"
+      },
+      "buttons": {
+        "attendance": "Asistencia",
+        "grade": "Calificar",
+        "export": "Exportar",
+        "invite": "Invitar Alumnos",
+        "addStudent": "Agregar Alumno"
+      },
+      "empty": {
+        "title": "No hay alumnos registrados",
+        "description": "Agregue algunos estudiantes o invítelos para comenzar a gestionar asistencias y calificaciones."
+      }
+    },
+    "invite": {
+      "tabTitle": "Enlace y QR",
+      "title": "Invitar Alumnos",
+      "howItWorks": "¿Cómo funciona?",
+      "howItWorksDesc": "Comparte este link con tus alumnos. Ellos podrán registrarse desde su celular y tú aprobarás las solicitudes.",
+      "generateLinkDesc": "Generar un link de invitación para que los alumnos se registren solos",
+      "generateLink": "Generar Link de Invitación",
+      "activeLink": "Link de Invitación (Activo)",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "qrTitle": "📱 Escanea el QR en clase",
+      "qrDesc": "Los alumnos pueden escanear este código con su celular. Recuerda que la vigencia del link es de 2 horas.",
+      "regenerate": "Regenerar Código",
+      "disable": "Desactivar Link",
+      "expired": "El código QR ha vencido",
+      "expiredDesc": "El código anterior ya no es válido. Generá uno nuevo para que tus alumnos puedan registrarse.",
+      "disableConfirm": {
+        "title": "Desactivar link",
+        "desc": "¿Estás seguro de desactivar el link de invitación? Los alumnos ya no podrán usar este código y el QR desaparecerá.",
+        "confirm": "Desactivar"
+      },
+      "alerts": {
+        "successDisable": "El link de invitación ha sido desactivado exitosamente.",
+        "errorDisable": "Ocurrió un error al intentar desactivar el link.",
+        "errorGenerate": "No se pudo generar el código de invitación."
+      }
+    },
+    "export": {
+      "title": "Exportar Datos",
+      "description": "Configura el reporte para <course>{courseName}</course>.",
+      "format": "Formato de Exportación",
+      "formatCsv": "CSV (Texto plano)",
+      "formatExcel": "Excel (.xlsx con colores)",
+      "automaticNotice": "* Apellido y Nombre se incluyen siempre automáticamente.",
+      "personalData": "Datos del Alumno",
+      "dni": "Legajo / DNI",
+      "email": "Email",
+      "phone": "Teléfono",
+      "metrics": "Métricas y Promedios",
+      "gradesAvg": "Planilla Anual (Cuatrimestres, Promedios y Condición Final)",
+      "attendanceStats": "Estadísticas de Asistencia (Presente/Ausente)",
+      "details": "Detalles",
+      "attendanceDetails": "Detalle de Asistencias por Fecha",
+      "attendanceDetailsDesc": "Incluye una columna por cada día de clase con el estado (P/A/T)",
+      "button": "Exportar"
+    }
+  },
+  "students": {
+    "list": {
+      "searchPlaceholder": "Buscar por nombre, apellido, email o legajo...",
+      "sort": "Ordenar",
+      "sortBy": "Ordenar por",
+      "studentAZ": "Alumno (A-Z)",
+      "attendance": "Asistencia",
+      "average": "Promedio",
+      "direction": "Dirección",
+      "count": "{filtered} de {total} alumnos",
+      "indicators": "Indicadores",
+      "requiresAttention": "Requiere atención",
+      "isRepeating": "Es recursante",
+      "externalIdPlaceholder": "Legajo",
+      "headers": {
+        "student": "Alumno",
+        "attendance": "Asistencia",
+        "average": "Promedio"
+      },
+      "empty": {
+        "search": "No se encontraron alumnos con ese criterio",
+        "noStudents": "No hay alumnos inscritos"
+      },
+      "actions": {
+        "edit": "Editar",
+        "addComment": "Añadir comentario",
+        "withdrawal": "Dar de baja",
+        "withdrawalDetails": "Ver detalles baja",
+        "hardDelete": "Eliminar definitivamente",
+        "options": "Más opciones"
+      },
+      "inactiveSection": {
+        "title": "Alumnos dados de baja",
+        "show": "Mostrar ({count})",
+        "hide": "Ocultar ({count})",
+        "emptySearch": "No hay alumnos dados de baja con ese criterio"
+      },
+      "inactive": "Baja",
+      "contact": "Ver contacto",
+      "hardDeleteModal": {
+        "title": "Eliminar alumno definitivamente",
+        "description": "Vas a eliminar de forma permanente a {name} y todos sus registros asociados. Esta acción no se puede deshacer ni recuperar.",
+        "confirmButton": "Eliminar definitivamente"
+      }
+    },
+    "addModal": {
+      "title": "Agregar Alumno",
+      "firstName": "Nombre *",
+      "lastName": "Apellido *",
+      "externalId": "Legajo / ID (Opcional)",
+      "email": "Email (Opcional)",
+      "notes": "Observaciones / Notas (Opcional)",
+      "notesPlaceholder": "Ingrese detalles adicionales, conducta, notas médicas, etc.",
+      "requiresAttention": "¿Requiere atención especial?",
+      "requiresAttentionDesc": "Comportamiento o seguimiento",
+      "isRepeating": "¿Es recursante?",
+      "isRepeatingDesc": "Ya cursó anteriormente",
+      "addAndAnother": "Guardar y Agregar Otro",
+      "addStudent": "Guardar Alumno",
+      "errors": {
+        "required": "Este campo es obligatorio",
+        "email": "El formato del email no es válido",
+        "phone": "El número parece incompleto (mínimo 10 dígitos)",
+        "generic": "Ocurrió un error",
+        "addError": "Error al agregar alumno"
+      }
+    },
+    "editModal": {
+      "title": "Editar Alumno",
+      "saveChanges": "Guardar Cambios",
+      "success": "Alumno actualizado correctamente",
+      "error": "Error al actualizar alumno"
+    },
+    "addCommentModal": {
+      "title": "Añadir comentario",
+      "commentLabel": "Comentario",
+      "commentPlaceholder": "Ingrese un comentario sobre el alumno...",
+      "addButton": "Agregar",
+      "success": "Comentario agregado correctamente",
+      "error": "Error al agregar el comentario"
+    },
+    "withdrawModal": {
+      "title": "Dar de baja al alumno",
+      "description": "Estás por dar de baja a <strong>{name}</strong>. El alumno no se eliminará de la base de datos para mantener sus registros históricos, pero ya no aparecerá en las listas de asistencia.",
+      "label": "Motivo de baja *",
+      "reasons": {
+        "courseChange": "Cambio de curso",
+        "schoolChange": "Cambio de escuela",
+        "other": "Otro motivo"
+      },
+      "noteLabel": "Especificar motivo (opcional)",
+      "notePlaceholder": "Ingrese detalles adicionales...",
+      "errorSelection": "Por favor selecciona un motivo",
+      "confirmButton": "Confirmar Baja"
+    },
+    "joinRequests": {
+      "tabTitle": "Solicitudes",
+      "title": "Solicitudes de Inscripción",
+      "externalId": "Legajo: {value}",
+      "pending": "{count} pendientes",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "noRequests": "No hay solicitudes pendientes.",
+      "description": "Los siguientes alumnos han escaneado el código QR y están esperando tu aprobación para unirse al curso.",
+      "successApprove": "Solicitud aprobada correctamente.",
+      "successReject": "Solicitud rechazada.",
+      "error": "Ocurrió un error al procesar la solicitud.",
+      "requestedAt": "Solicitado el {date}",
+      "duplicateBox": {
+        "title": "Posible duplicado detectado: {count} coincidencias de nombre similares",
+        "type": {
+          "enrolledStudent": "Alumno matriculado",
+          "pendingRequest": "Solicitud pendiente"
+        },
+        "similarity": "Similitud: {value}%",
+        "externalId": "Legajo: {value}",
+        "externalIdMissing": "Legajo: sin dato",
+        "email": "Email: {value}",
+        "emailMissing": "Email: sin dato",
+        "phone": "Teléfono: {value}",
+        "phoneMissing": "Teléfono: sin dato",
+        "enrollmentStatus": "Estado: {value}",
+        "status": {
+          "active": "activo",
+          "inactive": "inactivo"
+        }
+      }
+    },
+    "contact": {
+      "title": "Contacto de {name}",
+      "email": "Email",
+      "phone": "Teléfono / WhatsApp",
+      "copyEmail": "Copiar email",
+      "sendEmail": "Enviar Correo",
+      "copyPhone": "Copiar teléfono",
+      "sendWhatsApp": "Enviar WhatsApp",
+      "noData": "No hay datos de contacto registrados."
+    }
+  },
+  "attendance": {
+    "sheet": {
+      "noRecords": "No hay registros de asistencia para este curso.",
+      "howToStart": "Comienza tomando asistencia para ver la planilla.",
+      "stats": "{students} alumnos • {dates} clases registradas",
+      "helpDesktop": "Click derecho sobre un ícono para editar.",
+      "helpMobile": "Mantén presionado para editar.",
+      "loading": "Cargando más alumnos...",
+      "columnHeader": "Estadística",
+      "legends": {
+        "present": "Presente",
+        "absent": "Ausente",
+        "late": "Tarde",
+        "delete": "Eliminar registro",
+        "future": "Clase futura",
+        "suspended": "Clase suspendida",
+        "inactive": "Alumno inactivo"
+      },
+      "totals": {
+        "title": "Totales de Control",
+        "presentAbsent": "Presentes / Ausentes",
+        "rate": "% Asistencia",
+        "empty": "-"
+      }
+    },
+    "modal": {
+      "title": "Tomar Asistencia",
+      "editTitle": "Editar Asistencia",
+      "deleteDate": "Eliminar clase",
+      "deleteDateConfirm": "¿Estás seguro de eliminar esta fecha y todos sus registros?",
+      "count": "{count} alumnos registrados",
+      "dateLabel": "Fecha de la clase",
+      "statusLabel": "Estado de la clase",
+      "normalClass": "Clase normal",
+      "suspension": "Suspensión de clases",
+      "teacherLeave": "Licencia del docente",
+      "otherReason": "Otro motivo",
+      "specifyReason": "Especificar motivo",
+      "reasonPlaceholder": "Ej: Día feriado, evento especial, etc.",
+      "duplicateWarning": "Asistencia ya registrada",
+      "duplicateDesc": "La asistencia para esta fecha ya ha sido tomada y no puede modificarse desde esta pantalla.",
+      "missingAttendance": "⚠ Falta marcar asistencia",
+      "missingCount": "Falta marcar {count} {count, plural, =1 {alumno} other {alumnos}}",
+      "allMarked": "Todos los alumnos marcados",
+      "readyToSave": "Listo para guardar",
+      "saveButton": "Guardar Asistencia",
+      "carousel": {
+        "progress": "Alumno {current} de {total}",
+        "noLegajo": "Sin legajo"
+      },
+      "allMarkedTitle": "¡Asistencia Completa!",
+      "allMarkedDesc": "Has registrado la asistencia de todos los alumnos para esta fecha.",
+      "suspendedMessage": {
+        "title": "Clase suspendida",
+        "desc": "No es necesario tomar asistencia para esta fecha.",
+        "reason": "Motivo: {note}"
+      }
+    }
+  },
+  "grades": {
+    "modal": {
+      "title": "Nueva Calificación",
+      "assessmentLabel": "Nombre de la Evaluación *",
+      "assessmentPlaceholder": "Ej: Parcial 1",
+      "dateLabel": "Fecha *",
+      "weightLabel": "Peso (1-10) *",
+      "studentLabel": "Alumno *",
+      "studentPlaceholder": "Seleccionar alumno...",
+      "scoreLabel": "Nota (0-10) *",
+      "saveButton": "Guardar Nota",
+      "alerts": {
+        "selectStudent": "Debes seleccionar un alumno para calificar.",
+        "success": "Calificación guardada correctamente.",
+        "error": "Hubo un problema al guardar la calificación."
+      }
+    },
+    "sheet": {
+      "firstSemester": "1er Cuatrimestre",
+      "secondSemester": "2do Cuatrimestre",
+      "annualClose": "Cierre Anual",
+      "student": "Alumno",
+      "average": "Promedio",
+      "attendanceHeader": "Asistencia",
+      "statusHeader": "Informe",
+      "addActivity": "Actividad",
+      "activityNamePlaceholder": "Ej: TP1, Parcial...",
+      "save": "Guardar cambios",
+      "saving": "Guardando...",
+      "savedShort": "¡Listo!",
+      "attendance": "Asist.",
+      "noStudents": "No hay alumnos activos en este curso.",
+      "error": "Error al cargar la planilla.",
+      "semester1Short": "C1",
+      "semester2Short": "C2",
+      "semStatus1": "Estado C1",
+      "semStatus2": "Estado C2",
+      "finalAverage": "Prom. Final",
+      "annualAttendance": "Asistencia Anual",
+      "finalCondition": "Condición Final",
+      "overrideTitle": "Clic para modificar condición",
+      "forceCondition": "Forzar condición",
+      "resetToAutomatic": "Restaurar automático",
+      "manualOverride": "Modificado manualmente",
+      "status": {
+        "tea": "TEA",
+        "tep": "TEP",
+        "ted": "TED",
+        "approved": "Aprobado",
+        "december": "A Diciembre",
+        "february": "A Febrero"
+      },
+      "alerts": {
+        "saved": "Planilla guardada correctamente.",
+        "saveError": "Error al guardar la planilla.",
+        "overrideError": "Error al guardar la modificación."
+      }
+    },
+    "behavior": {
+      "title": "Puntaje Conductual",
+      "description": "Ajuste de puntos por comportamiento en el cuatrimestre",
+      "success": "Puntos actualizados"
+    }
+  },
+  "common": {
+    "switchLanguage": "Cambiar idioma",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "back": "Volver",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "error": "Error",
+    "attention": "Atención",
+    "success": "Éxito",
+    "actions": "Acciones",
+    "student": "Alumno",
+    "done": "Listo",
+    "phoneInput": {
+      "label": "Teléfono / WhatsApp (Opcional)",
+      "placeholder": "11 1234 5678",
+      "helpText": "Ingresa el código de área y número (sin 0 ni 15)",
+      "error": "El número parece incompleto (mínimo 10 dígitos)"
+    }
+  },
+  "theme": {
+    "toggle": "Cambiar tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
+  "terms": {
+    "title": "Términos y Condiciones",
+    "updated": "Última actualización: 18 de marzo de 2026",
+    "introTitle": "1. Aceptación de los Términos",
+    "introDesc": "Al acceder y utilizar AulaCheck, usted acepta cumplir y estar sujeto a estos Términos y Condiciones de Uso, todas las leyes y reglamentos aplicables.",
+    "usageTitle": "2. Licencia de Uso",
+    "usageDesc": "Se concede permiso para usar, copiar, modificar y/o distribuir este software para cualquier propósito con o sin cargo bajo la licencia ISC, siempre que el aviso de copyright anterior y este aviso de permiso aparezcan en todas las copias.",
+    "disclaimerTitle": "3. Descargo de Responsabilidad",
+    "disclaimerDesc": "El software se proporciona 'tal cual', sin garantía de ningún tipo, expresa o implícita. AulaCheck no garantiza la exactitud o fiabilidad del uso de los materiales en su aplicación.",
+    "limitationsTitle": "4. Limitaciones",
+    "limitationsDesc": "En ningún caso AulaCheck o sus proveedores serán responsables de cualquier daño (incluyendo, sin limitación, daños por pérdida de datos o beneficios, o debido a la interrupción del negocio) que surja del uso o la imposibilidad de usar AulaCheck.",
+    "dataTitle": "5. Protección de Datos",
+    "dataDesc": "AulaCheck se compromete a proteger la privacidad de los datos de los estudiantes y docentes. Los datos se almacenan de forma segura y no se comparten con terceros con fines comerciales.",
+    "conductTitle": "6. Conducta del Usuario",
+    "conductDesc": "Usted acepta no utilizar la aplicación para ningún propósito ilegal o prohibido por estos términos. Usted es responsable de mantener la confidencialidad de sus credenciales de acceso.",
+    "accountDeletionTitle": "7. Eliminación de Cuenta",
+    "accountDeletionDesc": "El usuario puede optar por eliminar su cuenta de forma permanente en cualquier momento. Esta acción es irreversible y conlleva la pérdida definitiva de todos los datos asociados (cursos, alumnos, registros)."
+  }
+}

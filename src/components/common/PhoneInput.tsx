@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Phone } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface PhoneInputProps {
   value: string; // Full phone in storage format: +5491144445555
@@ -12,22 +13,22 @@ interface PhoneInputProps {
 export function PhoneInput({ value, onChange, error }: PhoneInputProps) {
   const [inputValue, setInputValue] = useState('');
   const [touched, setTouched] = useState(false);
+  const t = useTranslations('common.phoneInput');
 
-  // Parse initial value
-  useEffect(() => {
+  const [prevValue, setPrevValue] = useState(value);
+
+  // Ajustar estado durante el render si la prop cambia (evita renders en cascada)
+  if (value !== prevValue) {
+    setPrevValue(value);
     if (value && value.startsWith('+549')) {
-      // Remove +549 and format nicely if possible, or just show digits
-      const raw = value.substring(4);
-      setInputValue(raw);
+      setInputValue(value.substring(4));
     } else if (value) {
-      // Fallback for other formats
       setInputValue(value);
     } else {
-      // Reset input if value is empty
       setInputValue('');
       setTouched(false);
     }
-  }, [value]);
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newVal = e.target.value;
@@ -53,7 +54,7 @@ export function PhoneInput({ value, onChange, error }: PhoneInputProps) {
   return (
     <div>
       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-        Teléfono / WhatsApp (Opcional)
+        {t('label')}
       </label>
 
       <div className="flex gap-2">
@@ -69,7 +70,7 @@ export function PhoneInput({ value, onChange, error }: PhoneInputProps) {
           <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
           <input
             type="text"
-            placeholder="11 1234 5678"
+            placeholder={t('placeholder')}
             value={inputValue}
             onChange={handleChange}
             onBlur={() => setTouched(true)}
@@ -79,21 +80,20 @@ export function PhoneInput({ value, onChange, error }: PhoneInputProps) {
         </div>
       </div>
 
-      {/* Help Text */}
-      <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-        <p>Ingresa el código de área y número (sin 0 ni 15)</p>
+      {/* Help Text or Error Message */}
+      <div className="mt-1">
+        {error ? (
+          <p className="text-sm text-red-600">{error}</p>
+        ) : !isValid ? (
+          <p className="text-sm text-red-600">
+            {t('error')}
+          </p>
+        ) : (
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            {t('helpText')}
+          </p>
+        )}
       </div>
-
-      {/* Error Message */}
-      {!isValid && (
-        <p className="mt-1 text-sm text-red-600">
-          El número parece incompleto (mínimo 10 dígitos)
-        </p>
-      )}
-
-      {error && (
-        <p className="mt-1 text-sm text-red-600">{error}</p>
-      )}
     </div>
   );
 }

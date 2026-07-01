@@ -1,36 +1,73 @@
-'use client';
+'use client'
 
-import { Student } from '@/types/models';
-import { MoreVertical, Mail, Phone, Trash2, UserCog, Search, ArrowUpDown, ArrowUp, ArrowDown, SlidersHorizontal, Check, X } from 'lucide-react';
-import { useState, useMemo, useRef } from 'react';
-import { ContactPopover } from './ContactPopover';
+import { Student } from '@/types/models'
+import {
+  MoreVertical,
+  Mail,
+  Phone,
+  Trash2,
+  UserCog,
+  Search,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  SlidersHorizontal,
+  Check,
+  X,
+  AlertTriangle,
+  RefreshCw,
+  Loader2,
+  MessageSquare,
+  Info,
+} from 'lucide-react'
+import { useState, useMemo, useRef, useEffect, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { cn } from '@/lib/utils'
+import { StudentAvatar } from './StudentAvatar'
+import { ContactPopover } from './ContactPopover'
+import { AddCommentModal } from './AddCommentModal'
+import { ConfirmationModal } from '@/components/common/ConfirmationModal'
+import { Card } from '@/components/ui/Card'
+import { Input } from '@/components/ui/Input'
+import { useStudentActions } from '@/hooks/useStudentActions'
+import { StudentContextMenu } from './StudentContextMenu'
+
+interface ContextMenuState {
+  visible: boolean
+  x: number
+  y: number
+  studentId: string
+  mode: 'active' | 'inactive'
+}
 
 interface StudentListProps {
   students: (Student & {
-    attendancePercentage?: number;
-    gradeAverage?: number | null;
-    enrollmentStatus?: 'active' | 'inactive';
-  })[];
-  onDeleteStudent: (student: Student) => void;
-  onEditStudent: (student: Student) => void;
+    attendancePercentage?: number
+    gradeAverage?: number | null
+    enrollmentStatus?: 'active' | 'inactive'
+    withdrawalReason?: 'course_change' | 'school_change' | 'other'
+    withdrawalNote?: string
+  })[]
+  onDeleteStudent: (student: Student) => void
+  onEditStudent: (student: Student) => void
+  onStudentUpdated?: () => void
 }
 
-type SortField = 'name' | 'attendance' | 'grade';
-type SortDirection = 'asc' | 'desc';
+type SortField = 'name' | 'attendance' | 'grade'
+type SortDirection = 'asc' | 'desc'
 
-function ContactTrigger({ student }: { student: Student }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+import { useTranslations } from 'next-intl'
 
-  const hasEmail = !!student.email;
-  const hasPhone = !!student.phone;
+function ContactTrigger({ student, showText = false }: { student: Student; showText?: boolean }) {
+  const t = useTranslations('students.list')
+  const [isOpen, setIsOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  const hasEmail = !!student.email
+  const hasPhone = !!student.phone
 
   if (!hasEmail && !hasPhone) {
-    return (
-      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-50 dark:bg-gray-800 text-gray-300 dark:text-gray-600">
-        <Mail className="w-4 h-4" />
-      </div>
-    );
+    return null
   }
 
   return (
@@ -38,15 +75,21 @@ function ContactTrigger({ student }: { student: Student }) {
       <button
         ref={triggerRef}
         onClick={(e) => {
-          e.stopPropagation();
-          setIsOpen(!isOpen);
+          e.stopPropagation()
+          setIsOpen(!isOpen)
         }}
-        className={`flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg transition-colors ${isOpen ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400' : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400'
-          }`}
-        title="Ver contacto"
+        className={`flex items-center justify-center gap-2 px-2 py-1.5 rounded-lg transition-colors ${
+          isOpen
+            ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
+            : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400'
+        }`}
+        title={t('contact')}
       >
-        {hasEmail && <Mail className={`w-4 h-4 ${hasPhone ? 'mr-0.5' : ''}`} />}
-        {hasPhone && <Phone className="w-4 h-4" />}
+        <div className="flex items-center">
+          {hasEmail && <Mail className={`w-4 h-4 ${hasPhone ? 'mr-1' : ''}`} />}
+          {hasPhone && <Phone className="w-4 h-4" />}
+        </div>
+        {showText && <span className="text-sm font-medium">{t('contact')}</span>}
       </button>
 
       <ContactPopover
@@ -58,70 +101,287 @@ function ContactTrigger({ student }: { student: Student }) {
         studentName={`${student.firstName} ${student.lastName}`}
       />
     </>
-  );
+  )
 }
 
-export function StudentList({ students, onDeleteStudent, onEditStudent }: StudentListProps) {
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortField, setSortField] = useState<SortField>('name');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+export function StudentList({
+  students,
+  onDeleteStudent,
+  onEditStudent,
+  onStudentUpdated,
+}: StudentListProps) {
+  const t = useTranslations('students.list')
+  const tWithdraw = useTranslations('students.withdrawModal')
+  const tComments = useTranslations('students.addCommentModal')
+  const tCommon = useTranslations('common')
+
+  const router = useRouter()
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sortField, setSortField] = useState<SortField>('name')
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
+  const [sortMenuOpen, setSortMenuOpen] = useState(false)
+  const [showInactiveStudents, setShowInactiveStudents] = useState(false)
+  const [isAddCommentModalOpen, setIsAddCommentModalOpen] = useState(false)
+  const [contextMenu, setContextMenu] = useState<ContextMenuState>({
+    visible: false,
+    x: 0,
+    y: 0,
+    studentId: '',
+    mode: 'active',
+  })
+  const [studentToHardDelete, setStudentToHardDelete] = useState<Student | null>(null)
+  const [isHardDeletingStudent, setIsHardDeletingStudent] = useState(false)
+  
+  const {
+    handleToggleFlag: toggleFlag,
+    handleAddComment: addComment,
+    loadingFlags,
+    optimisticFlags,
+  } = useStudentActions(onStudentUpdated)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [, startTransition] = useTransition()
+
+  // Close context menu on click outside
+  useEffect(() => {
+    const handleClick = () => setContextMenu((prev) => ({ ...prev, visible: false }))
+    const handleScroll = () => setContextMenu((prev) => ({ ...prev, visible: false }))
+
+    if (contextMenu.visible) {
+      document.addEventListener('click', handleClick)
+      window.addEventListener('scroll', handleScroll, true) // Use capture phase for scrolling in any scrollable parent
+      return () => {
+        document.removeEventListener('click', handleClick)
+        window.removeEventListener('scroll', handleScroll, true)
+      }
+    }
+  }, [contextMenu.visible])
+
+  const handleContextMenu = (
+    e: React.MouseEvent | React.TouchEvent,
+    studentId: string,
+    mode: 'active' | 'inactive' = 'active',
+  ) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    let clientX = 0
+    let clientY = 0
+
+    if ('touches' in e) {
+      clientX = e.touches[0].clientX
+      clientY = e.touches[0].clientY
+    } else {
+      clientX = (e as React.MouseEvent).clientX
+      clientY = (e as React.MouseEvent).clientY
+    }
+
+    // Cálculos de posición (síncrono, no bloquea)
+    const menuWidth = 220
+    const menuHeight = mode === 'active' ? 280 : 120
+    const windowWidth = window.innerWidth
+    const windowHeight = window.innerHeight
+
+    let x = clientX
+    if (x + menuWidth > windowWidth) x = clientX - menuWidth
+
+    let y = clientY
+    if (y + menuHeight > windowHeight) y = clientY - menuHeight
+
+    x = Math.max(10, x)
+    y = Math.max(10, y)
+
+    // Diferir el re-render fuera del handler del evento para no bloquear el hilo principal.
+    // Esto elimina el warning "contextmenu handler took Xms".
+    startTransition(() => {
+      setContextMenu({ visible: true, x, y, studentId, mode })
+    })
+  }
+
+  const currentStudentContextMenu = students.find((s) => s._id.toString() === contextMenu.studentId)
+
+  const isStudentInactive = (student: Student & { enrollmentStatus?: 'active' | 'inactive' }) => {
+    return (
+      student.enrollmentStatus === 'inactive' ||
+      (student as Student & { status?: 'active' | 'inactive' }).status === 'inactive'
+    )
+  }
+
+  const getWithdrawalReasonLabel = (student: {
+    withdrawalReason?: 'course_change' | 'school_change' | 'other'
+  }) => {
+    if (student.withdrawalReason === 'course_change') return tWithdraw('reasons.courseChange')
+    if (student.withdrawalReason === 'school_change') return tWithdraw('reasons.schoolChange')
+    return tWithdraw('reasons.other')
+  }
+
+  const getWithdrawalTooltipText = (student: {
+    withdrawalReason?: 'course_change' | 'school_change' | 'other'
+    withdrawalNote?: string
+  }) => {
+    if (student.withdrawalReason === 'other' && student.withdrawalNote?.trim()) {
+      return student.withdrawalNote.trim()
+    }
+    return getWithdrawalReasonLabel(student)
+  }
+
+  const renderInactiveBadge = (student: {
+    withdrawalReason?: 'course_change' | 'school_change' | 'other'
+    withdrawalNote?: string
+  }) => {
+    const tooltipText = getWithdrawalTooltipText(student)
+
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+        {t('inactive')}
+        <span className="group relative inline-flex">
+          <button
+            type="button"
+            className="inline-flex items-center text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-100"
+            aria-label={t('actions.withdrawalDetails')}
+          >
+            <Info className="w-3.5 h-3.5" />
+          </button>
+          <span className="pointer-events-none absolute left-1/2 top-full z-20 mt-1 w-max max-w-[18rem] -translate-x-1/2 rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-gray-700">
+            {tooltipText}
+          </span>
+        </span>
+      </span>
+    )
+  }
+
+  const handleToggleFlag = async (flag: 'requiresAttention' | 'isRepeating') => {
+    if (!currentStudentContextMenu) return
+    const studentId = currentStudentContextMenu._id.toString()
+    const currentValue = currentStudentContextMenu[flag] || false
+    await toggleFlag(studentId, flag, currentValue)
+  }
+
+  const handleAddComment = async (comment: string) => {
+    if (!currentStudentContextMenu) return
+    const studentId = currentStudentContextMenu._id.toString()
+    const currentNotes = currentStudentContextMenu.notes || ''
+    const success = await addComment(studentId, currentNotes, comment)
+    if (success) {
+      setIsAddCommentModalOpen(false)
+    }
+  }
+
+  const handleRequestHardDelete = (student: Student) => {
+    setStudentToHardDelete(student)
+    setContextMenu((prev) => ({ ...prev, visible: false }))
+  }
+
+  const handleConfirmHardDelete = async () => {
+    if (!studentToHardDelete) return
+
+    setIsHardDeletingStudent(true)
+
+    try {
+      const response = await fetch(`/api/students/${studentToHardDelete._id.toString()}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        throw new Error('Error al eliminar definitivamente el alumno')
+      }
+
+      if (onStudentUpdated) {
+        onStudentUpdated()
+      }
+
+      router.refresh()
+      setStudentToHardDelete(null)
+    } catch (error) {
+      console.error('Error deleting student permanently:', error)
+    } finally {
+      setIsHardDeletingStudent(false)
+    }
+  }
 
   // Filter and sort students
   const filteredAndSortedStudents = useMemo(() => {
     // Filter by search query
-    let filtered = students.filter(student => {
-      const query = searchQuery.toLowerCase();
+    let filtered = students.filter((student) => {
+      const query = searchQuery.toLowerCase()
       return (
         student.firstName.toLowerCase().includes(query) ||
         student.lastName.toLowerCase().includes(query) ||
         student.email?.toLowerCase().includes(query) ||
         student.externalId?.toLowerCase().includes(query)
-      );
-    });
+      )
+    })
 
     // Sort
     filtered.sort((a, b) => {
-      let comparison = 0;
+      let comparison = 0
 
       if (sortField === 'name') {
-        // Sort by lastName, then firstName
-        const lastNameCompare = a.lastName.localeCompare(b.lastName);
-        comparison = lastNameCompare !== 0 ? lastNameCompare : a.firstName.localeCompare(b.firstName);
+        const lastNameCompare = a.lastName.localeCompare(b.lastName)
+        comparison =
+          lastNameCompare !== 0 ? lastNameCompare : a.firstName.localeCompare(b.firstName)
       } else if (sortField === 'attendance') {
-        comparison = (a.attendancePercentage || 0) - (b.attendancePercentage || 0);
+        comparison = (a.attendancePercentage || 0) - (b.attendancePercentage || 0)
       } else if (sortField === 'grade') {
-        const aGrade = a.gradeAverage ?? -1;
-        const bGrade = b.gradeAverage ?? -1;
-        comparison = aGrade - bGrade;
+        const aGrade = a.gradeAverage ?? -1
+        const bGrade = b.gradeAverage ?? -1
+        comparison = aGrade - bGrade
       }
 
-      return sortDirection === 'asc' ? comparison : -comparison;
-    });
+      return sortDirection === 'asc' ? comparison : -comparison
+    })
 
-    return filtered;
-  }, [students, searchQuery, sortField, sortDirection]);
+    return filtered.map((student) => {
+      const studentId = student._id.toString()
+      const studentOptimisticFlags = optimisticFlags[studentId]
+
+      if (!studentOptimisticFlags) return student
+
+      return {
+        ...student,
+        ...studentOptimisticFlags,
+      }
+    })
+  }, [students, searchQuery, sortField, sortDirection, optimisticFlags])
+
+  const activeStudents = useMemo(
+    () => filteredAndSortedStudents.filter((student) => !isStudentInactive(student)),
+    [filteredAndSortedStudents],
+  )
+
+  const inactiveStudents = useMemo(
+    () => filteredAndSortedStudents.filter((student) => isStudentInactive(student)),
+    [filteredAndSortedStudents],
+  )
+
+  const totalActiveStudents = useMemo(
+    () => students.filter((student) => !isStudentInactive(student)).length,
+    [students],
+  )
+
+  const totalInactiveStudents = useMemo(
+    () => students.filter((student) => isStudentInactive(student)).length,
+    [students],
+  )
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
-      // Toggle direction
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')
     } else {
-      // New field, default to asc
-      setSortField(field);
-      setSortDirection('asc');
+      setSortField(field)
+      setSortDirection('asc')
     }
-  };
+  }
 
   const SortIcon = ({ field }: { field: SortField }) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="w-4 h-4 text-gray-400" />;
+      return <ArrowUpDown className="w-4 h-4 text-gray-400" />
     }
-    return sortDirection === 'asc' ?
-      <ArrowUp className="w-4 h-4 text-indigo-600" /> :
-      <ArrowDown className="w-4 h-4 text-indigo-600" />;
-  };
+    return sortDirection === 'asc' ? (
+      <ArrowUp className="w-4 h-4 text-indigo-600" />
+    ) : (
+      <ArrowDown className="w-4 h-4 text-indigo-600" />
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -130,12 +390,12 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="flex-1 w-full max-w-md relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
-            <input
+            <Input
               type="text"
-              placeholder="Buscar por nombre, apellido, email o legajo..."
+              placeholder={t('searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-10 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-gray-900 dark:text-white bg-white dark:bg-gray-900"
+              className="pl-10 pr-10"
             />
             {searchQuery && (
               <button
@@ -154,57 +414,60 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
                 className="w-full px-4 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 flex items-center justify-center gap-2 text-sm font-medium transition-colors"
               >
                 <SlidersHorizontal className="w-4 h-4" />
-                Ordenar
+                {t('sort')}
               </button>
               {sortMenuOpen && (
                 <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setSortMenuOpen(false)}
-                  />
+                  <div className="fixed inset-0 z-10" onClick={() => setSortMenuOpen(false)} />
                   <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-white dark:bg-gray-900 ring-1 ring-black ring-opacity-5 dark:ring-gray-700 z-20">
                     <div className="py-1">
                       <div className="px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
-                        Ordenar por
+                        {t('sortBy')}
                       </div>
                       <button
                         onClick={() => {
-                          handleSort('name');
-                          setSortMenuOpen(false);
+                          handleSort('name')
+                          setSortMenuOpen(false)
                         }}
                         className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
                       >
-                        <span>Alumno (A-Z)</span>
-                        {sortField === 'name' && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
+                        <span>{t('studentAZ')}</span>
+                        {sortField === 'name' && (
+                          <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                        )}
                       </button>
                       <button
                         onClick={() => {
-                          handleSort('attendance');
-                          setSortMenuOpen(false);
+                          handleSort('attendance')
+                          setSortMenuOpen(false)
                         }}
                         className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
                       >
-                        <span>Asistencia</span>
-                        {sortField === 'attendance' && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
+                        <span>{t('attendance')}</span>
+                        {sortField === 'attendance' && (
+                          <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                        )}
                       </button>
                       <button
                         onClick={() => {
-                          handleSort('grade');
-                          setSortMenuOpen(false);
+                          handleSort('grade')
+                          setSortMenuOpen(false)
                         }}
                         className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
                       >
-                        <span>Promedio</span>
-                        {sortField === 'grade' && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
+                        <span>{t('average')}</span>
+                        {sortField === 'grade' && (
+                          <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                        )}
                       </button>
                       <div className="border-t border-gray-100 dark:border-gray-800 my-1"></div>
                       <button
                         onClick={() => {
-                          setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+                          setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')
                         }}
                         className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
                       >
-                        <span>Dirección</span>
+                        <span>{t('direction')}</span>
                         {sortDirection === 'asc' ? (
                           <ArrowUp className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                         ) : (
@@ -217,11 +480,37 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
               )}
             </div>
             <div className="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
-              {filteredAndSortedStudents.length} de {students.length} alumnos
+              {t('count', { filtered: activeStudents.length, total: totalActiveStudents })}
             </div>
           </div>
         </div>
       </div>
+
+      {/* Context Menu */}
+      {contextMenu.visible && currentStudentContextMenu && (
+        <StudentContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          student={currentStudentContextMenu}
+          mode={contextMenu.mode}
+          loadingFlags={loadingFlags[contextMenu.studentId]}
+          onToggleFlag={handleToggleFlag}
+          onAddComment={() => {
+            setIsAddCommentModalOpen(true)
+            setContextMenu({ ...contextMenu, visible: false })
+          }}
+          onEdit={() => {
+            onEditStudent(currentStudentContextMenu)
+            setContextMenu({ ...contextMenu, visible: false })
+          }}
+          onWithdraw={() => {
+            onDeleteStudent(currentStudentContextMenu)
+            setContextMenu({ ...contextMenu, visible: false })
+          }}
+          onHardDelete={() => handleRequestHardDelete(currentStudentContextMenu)}
+          onClose={() => setContextMenu({ ...contextMenu, visible: false })}
+        />
+      )}
 
       {/* Desktop Table View */}
       <div className="hidden md:block bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden transition-colors">
@@ -235,11 +524,14 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
                   onClick={() => handleSort('name')}
                 >
                   <div className="flex items-center gap-2">
-                    Alumno
+                    {t('headers.student')}
                     <SortIcon field="name" />
                   </div>
                 </th>
-                <th scope="col" className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-24">
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-24"
+                >
                   <Mail className="w-4 h-4 mx-auto" />
                 </th>
                 <th
@@ -248,7 +540,7 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
                   onClick={() => handleSort('attendance')}
                 >
                   <div className="flex items-center gap-2">
-                    Asistencia
+                    {t('headers.attendance')}
                     <SortIcon field="attendance" />
                   </div>
                 </th>
@@ -258,70 +550,116 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
                   onClick={() => handleSort('grade')}
                 >
                   <div className="flex items-center gap-2">
-                    Promedio
+                    {t('headers.average')}
                     <SortIcon field="grade" />
                   </div>
-                </th>
-                <th scope="col" className="relative px-6 py-3">
-                  <span className="sr-only">Acciones</span>
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-              {filteredAndSortedStudents.length === 0 ? (
+              {activeStudents.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
-                    {searchQuery ? 'No se encontraron alumnos con ese criterio' : 'No hay alumnos inscritos'}
+                  <td
+                    colSpan={5}
+                    className="px-6 py-12 text-center text-gray-500 dark:text-gray-400"
+                  >
+                    {searchQuery ? t('empty.search') : t('empty.noStudents')}
                   </td>
                 </tr>
               ) : (
-                filteredAndSortedStudents.map((student, index) => {
-                  const isInactive = student.enrollmentStatus === 'inactive';
-                  const attendanceColor =
-                    isInactive ? 'text-gray-400 dark:text-gray-600 bg-gray-100 dark:bg-gray-800' :
-                      (student.attendancePercentage || 0) >= 0.75 ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30' :
-                        (student.attendancePercentage || 0) >= 0.60 ? 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/30' :
-                          'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30';
+                activeStudents.map((student) => {
+                  const isInactive = isStudentInactive(student)
+                  const attendanceColor = isInactive
+                    ? 'text-gray-400 dark:text-gray-600 bg-gray-100 dark:bg-gray-800'
+                    : (student.attendancePercentage || 0) >= 0.75
+                      ? 'text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30'
+                      : (student.attendancePercentage || 0) >= 0.6
+                        ? 'text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/30'
+                        : 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/30'
 
                   return (
-                    <tr key={student._id.toString()} className={`hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${isInactive ? 'opacity-60 bg-gray-50/50 dark:bg-gray-900/50' : ''}`}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className={`flex-shrink-0 h-10 w-10 rounded-full flex items-center justify-center ${isInactive ? 'bg-gray-100 dark:bg-gray-800' : 'bg-indigo-100 dark:bg-indigo-900/30'}`}>
-                            <span className={`font-medium text-sm ${isInactive ? 'text-gray-500' : 'text-indigo-600 dark:text-indigo-400'}`}>
-                              {student.firstName[0]}{student.lastName[0]}
-                            </span>
-                          </div>
-                          <div className="ml-4">
-                            <div className="text-sm font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                              {student.lastName}, {student.firstName}
-                              {isInactive && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-                                  Baja
+                    <tr
+                      key={student._id.toString()}
+                      className={cn(
+                        'hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors',
+                        isInactive
+                          ? 'opacity-60 bg-gray-50/50 dark:bg-gray-900/50'
+                          : 'cursor-context-menu',
+                      )}
+                      onContextMenu={(e) => {
+                        if (!isInactive) {
+                          handleContextMenu(e, student._id.toString())
+                        }
+                      }}
+                    >
+                      <td className="px-6 py-4">
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center">
+                            <StudentAvatar 
+                              firstName={student.firstName} 
+                              lastName={student.lastName} 
+                              isInactive={isInactive} 
+                            />
+                            <div className="ml-3">
+                              <div className="text-base font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                                <span
+                                  className={
+                                    student.requiresAttention
+                                      ? 'bg-fuchsia-200 dark:bg-fuchsia-900/40 text-fuchsia-900 dark:text-fuchsia-100 px-1.5 py-0.5 rounded-sm'
+                                      : ''
+                                  }
+                                >
+                                  {student.lastName}, {student.firstName}
                                 </span>
+                                {Object.values(loadingFlags[student._id.toString()] || {}).some(
+                                  Boolean,
+                                ) && <Loader2 className="w-3 h-3 text-indigo-500 animate-spin" />}
+                                <div className="flex items-center gap-1.5 ml-1">
+                                  {student.isRepeating && (
+                                    <div
+                                      className="flex items-center justify-center w-6 h-6 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700/50"
+                                      title={t('isRepeating')}
+                                    >
+                                      <span className="font-black text-sm">R</span>
+                                    </div>
+                                  )}
+                                </div>
+                                {isInactive && renderInactiveBadge(student)}
+                              </div>
+                              {student.externalId && (
+                                <div className="text-xs text-gray-500 dark:text-gray-400">
+                                  {t('externalIdPlaceholder')}: {student.externalId}
+                                </div>
                               )}
                             </div>
-                            {student.externalId && (
-                              <div className="text-sm text-gray-500 dark:text-gray-400">
-                                Legajo: {student.externalId}
-                              </div>
-                            )}
                           </div>
+                          {student.notes && (
+                            <div
+                              className="text-sm text-gray-500 dark:text-gray-400 italic whitespace-pre-line line-clamp-2 max-w-md"
+                              title={student.notes}
+                            >
+                              {student.notes}
+                            </div>
+                          )}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
-                        <div className={`flex justify-center ${isInactive ? 'opacity-50 pointer-events-none' : ''}`}>
-                          <ContactTrigger student={student} />
+                        <div
+                          className={`flex justify-center ${isInactive ? 'opacity-50 pointer-events-none' : ''}`}
+                        >
+                          <ContactTrigger student={student} showText={true} />
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         <div className="flex items-center gap-1 justify-center">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${attendanceColor}`}>
+                          <span
+                            className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${attendanceColor}`}
+                          >
                             {((student.attendancePercentage || 0) * 100).toFixed(0)}%
                           </span>
                           <span className="text-xs text-gray-400 dark:text-gray-600">/</span>
                           <span className="text-xs text-gray-500 dark:text-gray-400">
-                            {(100 - ((student.attendancePercentage || 0) * 100)).toFixed(0)}%
+                            {(100 - (student.attendancePercentage || 0) * 100).toFixed(0)}%
                           </span>
                         </div>
                       </td>
@@ -330,53 +668,8 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
                           ? student.gradeAverage.toFixed(2)
                           : '-'}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="relative">
-                          <button
-                            onClick={() => setOpenMenuId(openMenuId === student._id.toString() ? null : student._id.toString())}
-                            className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-                          >
-                            <MoreVertical className="w-5 h-5" />
-                          </button>
-                          {openMenuId === student._id.toString() && (
-                            <>
-                              <div
-                                className="fixed inset-0 z-10"
-                                onClick={() => setOpenMenuId(null)}
-                              />
-                              <div
-                                className={`absolute right-0 w-48 rounded-md shadow-lg bg-white dark:bg-gray-900 ring-1 ring-black ring-opacity-5 dark:ring-gray-700 z-20 ${index >= filteredAndSortedStudents.length - 2 ? 'bottom-full mb-2' : 'mt-2'
-                                  }`}
-                              >
-                                <div className="py-1">
-                                  <button
-                                    onClick={() => {
-                                      onEditStudent(student);
-                                      setOpenMenuId(null);
-                                    }}
-                                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                                  >
-                                    <UserCog className="w-4 h-4 mr-3" />
-                                    Editar
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      onDeleteStudent(student);
-                                      setOpenMenuId(null);
-                                    }}
-                                    className="flex items-center w-full px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
-                                  >
-                                    <Trash2 className="w-4 h-4 mr-3" />
-                                    {isInactive ? 'Ver detalles baja' : 'Dar de baja'}
-                                  </button>
-                                </div>
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      </td>
                     </tr>
-                  );
+                  )
                 })
               )}
             </tbody>
@@ -386,106 +679,147 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
 
       {/* Mobile Card View */}
       <div className="md:hidden space-y-4">
-        {filteredAndSortedStudents.length === 0 ? (
+        {activeStudents.length === 0 ? (
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-8 text-center text-gray-500 dark:text-gray-400 transition-colors">
-            {searchQuery ? 'No se encontraron alumnos con ese criterio' : 'No hay alumnos inscritos'}
+            {searchQuery ? t('empty.search') : t('empty.noStudents')}
           </div>
         ) : (
-          filteredAndSortedStudents.map((student, index) => {
-            const isInactive = student.enrollmentStatus === 'inactive';
-            const attendanceColor =
-              isInactive ? 'text-gray-400 bg-gray-100' :
-                (student.attendancePercentage || 0) >= 0.75 ? 'text-green-600 bg-green-50' :
-                  (student.attendancePercentage || 0) >= 0.60 ? 'text-yellow-600 bg-yellow-50' :
-                    'text-red-600 bg-red-50';
+          activeStudents.map((student) => {
+            const isInactive = isStudentInactive(student)
+            const attendanceColor = isInactive
+              ? 'text-gray-400 bg-gray-100'
+              : (student.attendancePercentage || 0) >= 0.75
+                ? 'text-green-700 bg-green-50'
+                : (student.attendancePercentage || 0) >= 0.6
+                  ? 'text-yellow-700 bg-yellow-50'
+                  : 'text-red-700 bg-red-50'
 
             return (
-              <div key={student._id.toString()} className={`bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-4 transition-colors ${isInactive ? 'opacity-70 bg-gray-50/50' : ''}`}>
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className={`flex-shrink-0 h-12 w-12 rounded-full flex items-center justify-center ${isInactive ? 'bg-gray-100' : 'bg-indigo-100 dark:bg-indigo-900/30'}`}>
-                      <span className={`font-medium ${isInactive ? 'text-gray-500' : 'text-indigo-600 dark:text-indigo-400'}`}>
-                        {student.firstName[0]}{student.lastName[0]}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                        {student.lastName}, {student.firstName}
-                        {isInactive && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-                            Baja
-                          </span>
-                        )}
-                      </h3>
-                      {student.externalId && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400">Legajo: {student.externalId}</p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="relative">
-                    <button
-                      onClick={() => setOpenMenuId(openMenuId === student._id.toString() ? null : student._id.toString())}
-                      className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-                    >
-                      <MoreVertical className="w-5 h-5" />
-                    </button>
-                    {openMenuId === student._id.toString() && (
-                      <>
-                        <div
-                          className="fixed inset-0 z-10"
-                          onClick={() => setOpenMenuId(null)}
-                        />
-                        <div
-                          className={`absolute right-0 w-48 rounded-md shadow-lg bg-white dark:bg-gray-900 ring-1 ring-black ring-opacity-5 dark:ring-gray-700 z-20 ${index >= filteredAndSortedStudents.length - 2 ? 'bottom-full mb-2' : 'mt-2'
-                            }`}
+              <Card
+                variant={isInactive ? "standard" : "interactive"}
+                key={student._id.toString()}
+                className={`p-2.5 transition-colors select-none ${isInactive ? 'opacity-70 bg-gray-50/50' : ''}`}
+                onContextMenu={(e) => {
+                  if (!isInactive) {
+                    handleContextMenu(e, student._id.toString())
+                  }
+                }}
+                onTouchStart={(e) => {
+                  if (isInactive) return
+                  const touch = e.touches[0]
+                  // Guardar el timer id en el elemento para poder cancelarlo si se mueve el dedo
+                  const timerId = window.setTimeout(() => {
+                    handleContextMenu(
+                      {
+                        preventDefault: () => {},
+                        stopPropagation: () => {},
+                        touches: [{ clientX: touch.clientX, clientY: touch.clientY }],
+                      } as any,
+                      student._id.toString(),
+                    )
+                  }, 600)
+
+                  e.currentTarget.setAttribute('data-longpress-timer', timerId.toString())
+                }}
+                onTouchMove={(e) => {
+                  const timerId = e.currentTarget.getAttribute('data-longpress-timer')
+                  if (timerId) {
+                    window.clearTimeout(parseInt(timerId, 10))
+                    e.currentTarget.removeAttribute('data-longpress-timer')
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  const timerId = e.currentTarget.getAttribute('data-longpress-timer')
+                  if (timerId) {
+                    window.clearTimeout(parseInt(timerId, 10))
+                    e.currentTarget.removeAttribute('data-longpress-timer')
+                  }
+                }}
+              >
+                <div className="bg-gray-50 dark:bg-gray-800 -mx-2.5 -mt-2.5 px-3 py-1.5 border-b border-gray-200 dark:border-gray-700 rounded-t-2xl flex justify-between items-center mb-2 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <StudentAvatar 
+                      firstName={student.firstName} 
+                      lastName={student.lastName} 
+                      isInactive={isInactive} 
+                    />
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-semibold text-gray-900 dark:text-white truncate">
+                        <span
+                          className={
+                            student.requiresAttention
+                              ? 'bg-fuchsia-200 dark:bg-fuchsia-900/40 text-fuchsia-900 dark:text-fuchsia-100 px-1.5 py-0.5 rounded-sm'
+                              : ''
+                          }
                         >
-                          <div className="py-1">
-                            <button
-                              onClick={() => {
-                                onEditStudent(student);
-                                setOpenMenuId(null);
-                              }}
-                              className="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                            >
-                              <UserCog className="w-4 h-4 mr-3" />
-                              Editar
-                            </button>
-                            <button
-                              onClick={() => {
-                                onDeleteStudent(student);
-                                setOpenMenuId(null);
-                              }}
-                              className="flex items-center w-full px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
-                            >
-                              <Trash2 className="w-4 h-4 mr-3" />
-                              {isInactive ? 'Ver detalles baja' : 'Dar de baja'}
-                            </button>
+                          {student.lastName}, {student.firstName}
+                        </span>
+                      </h3>
+                      <div className="flex items-center gap-1">
+                        {student.isRepeating && (
+                          <div
+                            className="flex items-center justify-center w-5 h-5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700/50"
+                            title={t('isRepeating')}
+                          >
+                            <span className="font-black text-[10px]">R</span>
                           </div>
-                        </div>
-                      </>
-                    )}
+                        )}
+                        {isInactive && renderInactiveBadge(student)}
+                        {Object.values(loadingFlags[student._id.toString()] || {}).some(
+                          Boolean,
+                        ) && <Loader2 className="w-3 h-3 text-indigo-500 animate-spin ml-1" />}
+                      </div>
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleContextMenu(e, student._id.toString())
+                    }}
+                    className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-md transition-colors"
+                    aria-label={t('actions.options')}
+                  >
+                    <MoreVertical className="w-4 h-4 text-gray-500" />
+                  </button>
                 </div>
 
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <ContactTrigger student={student} />
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
-                      {student.email || student.phone ? 'Ver contacto' : 'Sin contacto'}
-                    </span>
+                {student.externalId && (
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 px-1">
+                    {t('externalIdPlaceholder')}: {student.externalId}
+                  </p>
+                )}
+
+                {student.notes && (
+                  <p className="text-sm text-gray-500 dark:text-gray-400 italic whitespace-pre-line line-clamp-3 mb-3">
+                    {student.notes}
+                  </p>
+                )}
+
+                {student.email || student.phone ? (
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <ContactTrigger student={student} showText={true} />
+                    </div>
                   </div>
-                </div>
+                ) : null}
 
                 <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
                   <div className="flex items-center gap-4">
                     <div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Asistencia</p>
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${attendanceColor}`}>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                        {t('headers.attendance')}
+                      </p>
+                      <span
+                        className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${attendanceColor}`}
+                      >
                         {((student.attendancePercentage || 0) * 100).toFixed(0)}%
                       </span>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Promedio</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                        {t('headers.average')}
+                      </p>
                       <p className="text-sm font-semibold text-gray-900 dark:text-white">
                         {student.gradeAverage !== null && student.gradeAverage !== undefined
                           ? student.gradeAverage.toFixed(2)
@@ -494,11 +828,374 @@ export function StudentList({ students, onDeleteStudent, onEditStudent }: Studen
                     </div>
                   </div>
                 </div>
-              </div>
-            );
+              </Card>
+            )
           })
         )}
       </div>
+
+      {totalInactiveStudents > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+              {t('inactiveSection.title')}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowInactiveStudents((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            >
+              {showInactiveStudents ? (
+                <ArrowUp className="w-4 h-4" />
+              ) : (
+                <ArrowDown className="w-4 h-4" />
+              )}
+              {showInactiveStudents
+                ? t('inactiveSection.hide', { count: totalInactiveStudents })
+                : t('inactiveSection.show', { count: totalInactiveStudents })}
+            </button>
+          </div>
+
+          {showInactiveStudents && (
+            <>
+              <div className="hidden md:block bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden transition-colors">
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead className="bg-gray-50 dark:bg-gray-800">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                        >
+                          {t('headers.student')}
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-24"
+                        >
+                          <Mail className="w-4 h-4 mx-auto" />
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                        >
+                          {t('headers.attendance')}
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                        >
+                          {t('headers.average')}
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-16"
+                        >
+                          <MoreVertical className="w-4 h-4 ml-auto" />
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+                      {inactiveStudents.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            className="px-6 py-12 text-center text-gray-500 dark:text-gray-400"
+                          >
+                            {searchQuery ? t('inactiveSection.emptySearch') : t('empty.noStudents')}
+                          </td>
+                        </tr>
+                      ) : (
+                        inactiveStudents.map((student) => {
+                          const isInactive = true
+                          const attendanceColor =
+                            'text-gray-400 dark:text-gray-600 bg-gray-100 dark:bg-gray-800'
+
+                          return (
+                            <tr
+                              key={student._id.toString()}
+                              className={cn(
+                                'hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors',
+                                isInactive
+                                  ? 'opacity-60 bg-gray-50/50 dark:bg-gray-900/50'
+                                  : 'cursor-context-menu',
+                              )}
+                              onContextMenu={(e) =>
+                                handleContextMenu(e, student._id.toString(), 'inactive')
+                              }
+                            >
+                              <td className="px-6 py-4">
+                                <div className="flex flex-col gap-1">
+                                  <div className="flex items-center">
+                                    <StudentAvatar 
+                                      firstName={student.firstName} 
+                                      lastName={student.lastName} 
+                                      isInactive={isInactive} 
+                                    />
+                                    <div className="ml-3">
+                                      <div className="text-base font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                                        <span
+                                          className={
+                                            student.requiresAttention
+                                              ? 'bg-fuchsia-200 dark:bg-fuchsia-900/40 text-fuchsia-900 dark:text-fuchsia-100 px-1.5 py-0.5 rounded-sm'
+                                              : ''
+                                          }
+                                        >
+                                          {student.lastName}, {student.firstName}
+                                        </span>
+                                        <div className="flex items-center gap-1.5 ml-1">
+                                          {student.isRepeating && (
+                                            <div
+                                              className="flex items-center justify-center w-6 h-6 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700/50"
+                                              title={t('isRepeating')}
+                                            >
+                                              <span className="font-black text-sm">R</span>
+                                            </div>
+                                          )}
+                                        </div>
+                                        {renderInactiveBadge(student)}
+                                      </div>
+                                      {student.externalId && (
+                                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                                          {t('externalIdPlaceholder')}: {student.externalId}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {student.notes && (
+                                    <div
+                                      className="text-sm text-gray-500 dark:text-gray-400 italic whitespace-pre-line line-clamp-2 max-w-md"
+                                      title={student.notes}
+                                    >
+                                      {student.notes}
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-center">
+                                <div className="flex justify-center opacity-50 pointer-events-none">
+                                  <ContactTrigger student={student} showText={true} />
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <div className="flex items-center gap-1 justify-center">
+                                  <span
+                                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${attendanceColor}`}
+                                  >
+                                    {((student.attendancePercentage || 0) * 100).toFixed(0)}%
+                                  </span>
+                                  <span className="text-xs text-gray-400 dark:text-gray-600">
+                                    /
+                                  </span>
+                                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    {(100 - (student.attendancePercentage || 0) * 100).toFixed(0)}%
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">
+                                {student.gradeAverage !== null && student.gradeAverage !== undefined
+                                  ? student.gradeAverage.toFixed(2)
+                                  : '-'}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-right">
+                                <button
+                                  type="button"
+                                  onClick={(e) =>
+                                    handleContextMenu(e, student._id.toString(), 'inactive')
+                                  }
+                                  className="inline-flex items-center justify-center w-8 h-8 rounded-md text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                                  aria-label={t('actions.hardDelete')}
+                                >
+                                  <MoreVertical className="w-4 h-4" />
+                                </button>
+                              </td>
+                            </tr>
+                          )
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="md:hidden space-y-4">
+                {inactiveStudents.length === 0 ? (
+                  <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-8 text-center text-gray-500 dark:text-gray-400 transition-colors">
+                    {searchQuery ? t('inactiveSection.emptySearch') : t('empty.noStudents')}
+                  </div>
+                ) : (
+                  inactiveStudents.map((student) => {
+                    const isInactive = true
+                    const attendanceColor = 'text-gray-400 bg-gray-100'
+
+                    return (
+                      <Card
+                        variant="standard"
+                        key={student._id.toString()}
+                        className={`p-2.5 transition-colors select-none ${isInactive ? 'opacity-70 bg-gray-50/50' : ''}`}
+                        onContextMenu={(e) =>
+                          handleContextMenu(e, student._id.toString(), 'inactive')
+                        }
+                        onTouchStart={(e) => {
+                          const touch = e.touches[0]
+                          const timerId = window.setTimeout(() => {
+                            handleContextMenu(
+                              {
+                                preventDefault: () => {},
+                                stopPropagation: () => {},
+                                touches: [{ clientX: touch.clientX, clientY: touch.clientY }],
+                              } as any,
+                              student._id.toString(),
+                              'inactive',
+                            )
+                          }, 600)
+
+                          e.currentTarget.setAttribute('data-longpress-timer', timerId.toString())
+                        }}
+                        onTouchMove={(e) => {
+                          const timerId = e.currentTarget.getAttribute('data-longpress-timer')
+                          if (timerId) {
+                            window.clearTimeout(parseInt(timerId, 10))
+                            e.currentTarget.removeAttribute('data-longpress-timer')
+                          }
+                        }}
+                        onTouchEnd={(e) => {
+                          const timerId = e.currentTarget.getAttribute('data-longpress-timer')
+                          if (timerId) {
+                            window.clearTimeout(parseInt(timerId, 10))
+                            e.currentTarget.removeAttribute('data-longpress-timer')
+                          }
+                        }}
+                      >
+                        <div className="bg-gray-50 dark:bg-gray-800 -mx-2.5 -mt-2.5 px-3 py-1.5 border-b border-gray-200 dark:border-gray-700 rounded-t-2xl flex justify-between items-center mb-2 transition-colors">
+                          <div className="flex items-center gap-2">
+                            <StudentAvatar 
+                              firstName={student.firstName} 
+                              lastName={student.lastName} 
+                              isInactive={isInactive} 
+                            />
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                                <span
+                                  className={
+                                    student.requiresAttention
+                                      ? 'bg-fuchsia-200 dark:bg-fuchsia-900/40 text-fuchsia-900 dark:text-fuchsia-100 px-1.5 py-0.5 rounded-sm'
+                                      : ''
+                                  }
+                                >
+                                  {student.lastName}, {student.firstName}
+                                </span>
+                              </h4>
+                              <div className="flex items-center gap-1.5 ml-1">
+                                {student.isRepeating && (
+                                  <div
+                                    className="flex items-center justify-center w-5 h-5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700/50"
+                                    title={t('isRepeating')}
+                                  >
+                                    <span className="font-black text-[10px]">R</span>
+                                  </div>
+                                )}
+                                {renderInactiveBadge(student)}
+                              </div>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) =>
+                              handleContextMenu(e, student._id.toString(), 'inactive')
+                            }
+                            className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-md transition-colors"
+                            aria-label={t('actions.hardDelete')}
+                          >
+                            <MoreVertical className="w-4 h-4 text-gray-500" />
+                          </button>
+                        </div>
+
+                        {student.externalId && (
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 px-1">
+                            {t('externalIdPlaceholder')}: {student.externalId}
+                          </p>
+                        )}
+
+                        {student.notes && (
+                          <p className="text-sm text-gray-500 dark:text-gray-400 italic whitespace-pre-line line-clamp-3 mb-3">
+                            {student.notes}
+                          </p>
+                        )}
+
+                        {student.email || student.phone ? (
+                          <div className="flex items-center justify-between mb-3 opacity-50 pointer-events-none">
+                            <div className="flex items-center gap-2">
+                              <ContactTrigger student={student} showText={true} />
+                            </div>
+                          </div>
+                        ) : null}
+
+                        <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
+                          <div className="flex items-center gap-4">
+                            <div>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                                {t('headers.attendance')}
+                              </p>
+                              <span
+                                className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${attendanceColor}`}
+                              >
+                                {((student.attendancePercentage || 0) * 100).toFixed(0)}%
+                              </span>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                                {t('headers.average')}
+                              </p>
+                              <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                                {student.gradeAverage !== null && student.gradeAverage !== undefined
+                                  ? student.gradeAverage.toFixed(2)
+                                  : '-'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </Card>
+                    )
+                  })
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      <AddCommentModal
+        isOpen={isAddCommentModalOpen}
+        onClose={() => setIsAddCommentModalOpen(false)}
+        onConfirm={handleAddComment}
+        studentName={
+          currentStudentContextMenu
+            ? `${currentStudentContextMenu.firstName} ${currentStudentContextMenu.lastName}`
+            : ''
+        }
+        isLoading={loadingFlags[contextMenu.studentId]?.comment}
+      />
+
+      <ConfirmationModal
+        isOpen={!!studentToHardDelete}
+        onClose={() => {
+          if (!isHardDeletingStudent) {
+            setStudentToHardDelete(null)
+          }
+        }}
+        onConfirm={handleConfirmHardDelete}
+        title={t('hardDeleteModal.title')}
+        description={t('hardDeleteModal.description', {
+          name: studentToHardDelete
+            ? `${studentToHardDelete.lastName}, ${studentToHardDelete.firstName}`
+            : '',
+        })}
+        confirmText={t('hardDeleteModal.confirmButton')}
+        cancelText={tCommon('cancel')}
+        variant="danger"
+        isLoading={isHardDeletingStudent}
+      />
     </div>
-  );
+  )
 }
